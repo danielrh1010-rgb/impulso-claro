@@ -6,7 +6,7 @@ Planificador inteligente anti-fricción para mentes con TDAH, rutinas flexibles,
 
 - `src/`: Aplicación web en TypeScript + Vanilla CSS (`todayView`, `agendaView`, `routinesView`, `wellbeingView`, `focusModal`, `settingsModal`).
 - `server/`: Backend opcional en Express (`POST /api/gemini/test`, `POST /api/gemini/route`, `GET/PUT /api/sync/:workspaceId`). En móvil autónomo con Capacitor, la app llama directamente a `https://generativelanguage.googleapis.com/v1/interactions` con la API Key guardada en el dispositivo.
-- `android/` y `ios/`: Proyectos nativos generados con Capacitor 9 (`com.impulsoclaro.app`).
+- `android/` y `ios/`: Proyectos nativos generados con Capacitor 8 (`com.impulsoclaro.app`).
 - `.github/workflows/build-mobile.yml`: Workflow de GitHub Actions que ejecuta pruebas y genera instaladores de Android e iOS en cada push a `main`.
 
 ## Desarrollo local
