@@ -1,0 +1,143 @@
+name: Compilar ImpulsoClaro (Android e iOS)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: Pruebas y build web
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Ejecutar pruebas unitarias
+        run: npm test
+
+      - name: Compilar aplicación web
+        run: npm run build
+
+  android-apk:
+    name: Compilar Android APK
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar dependencias y sincronizar Capacitor Android
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+
+      - name: Compilar APK Debug
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Compilar APK/AAB Release (opcional si hay Keystore en Secrets)
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > app/release.keystore
+          ./gradlew assembleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="$(pwd)/app/release.keystore" \
+            -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASSWORD"
+
+      - name: Subir artefacto Android APK (Debug)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ImpulsoClaro-Android-APK-Debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+      - name: Subir artefacto Android APK (Release firmado)
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ImpulsoClaro-Android-APK-Release
+          path: android/app/build/outputs/apk/release/*.apk
+          retention-days: 30
+
+  ios-build:
+    name: Compilar iOS (Xcode + SPM)
+    needs: verify
+    runs-on: macos-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Instalar dependencias y sincronizar Capacitor iOS
+        run: |
+          npm ci
+          npm run build
+          npx cap sync ios
+
+      - name: Compilar proyecto iOS sin firma (Xcode + SwiftPM)
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            -derivedDataPath ios/DerivedData \
+            build
+
+      - name: Empaquetar IPA sin firma para inspección o sideloading
+        run: |
+          mkdir -p ios/out/Payload
+          cp -R ios/DerivedData/Build/Products/Release-iphoneos/App.app ios/out/Payload/
+          cd ios/out && zip -r ../ImpulsoClaro-iOS-unsigned.ipa Payload
+
+      - name: Subir artefacto iOS
+        uses: actions/upload-artifact@v4
+        with:
+          name: ImpulsoClaro-iOS-Unsigned
+          path: ios/ImpulsoClaro-iOS-unsigned.ipa
+          retention-days: 30

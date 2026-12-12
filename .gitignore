@@ -1,0 +1,24 @@
+node_modules/
+dist/
+.env
+.env.*
+server/data/
+*.log
+.DS_Store
+
+# Android generated build artifacts
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# iOS generated build artifacts
+ios/App/build/
+ios/App/Pods/
+ios/DerivedData/
+*.xcarchive
+*.ipa

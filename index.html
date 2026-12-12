@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ImpulsoClaro — Planificador inteligente sin fricción para TDAH</title>
+  <meta
+    name="description"
+    content="ImpulsoClaro convierte el ruido mental en micro-pasos claros con captura rápida por texto o voz, rutinas flexibles sin culpa, bienestar emocional y enrutamiento inteligente con Gemini."
+  />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#2B6758" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ImpulsoClaro" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('impulsoClaro:state:v1');
+        var theme = raw ? (JSON.parse(raw).preferences || {}).theme : 'sistema';
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (theme === 'oscuro') {
+          if (meta) meta.setAttribute('content', 'dark');
+          document.documentElement.dataset.palette = 'oscuro';
+        } else if (theme === 'claro' || theme === 'salvia' || theme === 'arena') {
+          if (meta) meta.setAttribute('content', 'light');
+          document.documentElement.dataset.palette = theme;
+        } else {
+          if (meta) meta.setAttribute('content', 'light dark');
+          delete document.documentElement.dataset.palette;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

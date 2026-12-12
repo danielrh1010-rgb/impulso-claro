@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ImpulsoClaro</string>
+    <string name="title_activity_main">ImpulsoClaro</string>
+    <string name="package_name">com.impulsoclaro.app</string>
+    <string name="custom_url_scheme">com.impulsoclaro.app</string>
+</resources>
